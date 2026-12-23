@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DeliverySection from "@/components/ui/DeliverySection";
+import MiniHero from "@/components/scene/MiniHero";
 import { Locale, resolveLocale } from "@/lib/i18n/locale";
 import styles from "../../page.module.css";
 
@@ -34,6 +35,7 @@ export default async function DeliveryPage({
   return (
     <main className={styles.main}>
       <div className={styles.pageWrap}>
+        <MiniHero />
         <DeliverySection locale={locale} />
       </div>
     </main>

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { useSimStore } from "@/lib/store";
 import { LIBRARY_ELONGATION } from "@/lib/shell/generate";
+import { ShellDesign, BuildStep } from "@/lib/shell/types";
 
 // ---------------------------------------------------------------------------
 // Real door (frame + glass leaf) in the door opening, plus interior: wood
@@ -38,11 +39,30 @@ function curvedPaneGeometry(
   return geo;
 }
 
-export default function DoorAndInterior() {
-  const design = useSimStore((s) => s.design);
-  const cursor = useSimStore((s) => s.cursor);
-  const steps = useSimStore((s) => s.steps);
-  const phase = useSimStore((s) => s.phase);
+interface DoorAndInteriorProps {
+  /** override the live store (used by the static building-hero band on
+   *  other pages, which always wants the FINISHED building regardless of
+   *  the store's transient build-cursor/exit state) */
+  design?: ShellDesign;
+  cursor?: number;
+  steps?: BuildStep[];
+  exitDone?: boolean;
+}
+
+export default function DoorAndInterior({
+  design: designProp,
+  cursor: cursorProp,
+  steps: stepsProp,
+  exitDone: exitDoneProp,
+}: DoorAndInteriorProps = {}) {
+  const storeDesign = useSimStore((s) => s.design);
+  const storeCursor = useSimStore((s) => s.cursor);
+  const storeSteps = useSimStore((s) => s.steps);
+  const storeExitDone = useSimStore((s) => s.exitDone);
+
+  const design = designProp ?? storeDesign;
+  const cursor = cursorProp ?? storeCursor;
+  const steps = stepsProp ?? storeSteps;
 
   const doorInfo = useMemo(() => {
     const doorPlate = design.plates.find((p) => p.isDoor);
@@ -61,7 +81,7 @@ export default function DoorAndInterior() {
   // door frame + leaf install together with the door plate, after the robot
   // left. The shelter has NO door (its open front is the entrance) — interior
   // floor and light still render, only the portal block is skipped.
-  const exitDone = useSimStore((s) => s.exitDone);
+  const exitDone = exitDoneProp ?? storeExitDone;
   const showDoor = exitDone && doorInfo !== null;
   const showInterior = cursor > 0;
   const buildRatio = steps.length > 0 ? cursor / steps.length : 0;

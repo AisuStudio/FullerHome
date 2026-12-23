@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Locale, resolveLocale } from "@/lib/i18n/locale";
 import AboutContentEn from "./AboutContentEn";
 import AboutContentDe from "./AboutContentDe";
+import MiniHero from "@/components/scene/MiniHero";
 import styles from "../../page.module.css";
 
 const META: Record<Locale, Metadata> = {
@@ -35,6 +36,7 @@ export default async function AboutPage({
   return (
     <main className={styles.main}>
       <div className={styles.pageWrap}>
+        <MiniHero />
         <section id="info" className={styles.infoSection}>
           <div className={styles.infoInner}>
             {locale === "de" ? (
